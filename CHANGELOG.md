@@ -26,7 +26,7 @@ keep using v0.5-alpha.
   (`pico-quake2_picocomputer3.uf2`). Picture over HDMI, sound over HDMI and the audio
   jack at the same time, up to three USB devices (gamepad, keyboard, mouse) on the USB-A
   ports, and two NES/SNES controllers on the I/O header. Not yet tested on this board,
-  and the pin assignment may still change. Thanks to @javavi, who added the board to
+  and the pin assignment may still change. Thanks to javavi, who added the board to
   pico_shared.
 
 ## v0.4-alpha
@@ -38,7 +38,7 @@ keep using v0.5-alpha.
   kept on the SD card. DVI carries no sound: it plays on the board's own audio output
   instead (on the Fruit Jam the speaker, or the headphones when plugged in; on the Pico
   Plus 2 board only when a PCM5100A DAC is fitted).
-- **Waveshare RP2350-PiZero on the PCB by Liu Szuping** (@szuping) is now supported
+- **Waveshare RP2350-PiZero on the PCB by Liu Szuping** (szuping) is now supported
   (`pico-quake2_pizeroliupcb.uf2`). Picture over the PCB's
   HDMI port, sound over HDMI and the audio jack at the same time, a USB gamepad or
   keyboard on the PiZero's PIO-USB port, and two NES/SNES controller ports. Quake II
@@ -80,7 +80,7 @@ keep using v0.5-alpha.
   switching on with a low-speed mouse attached, sometimes no USB device worked until the
   board was reset.
 - On the Pico Plus 2 board, some TVs and monitors showed small dots or short dotted lines
-  in the picture. The picture is now clean. Thanks to @szuping for the hint that led to
+  in the picture. The picture is now clean. Thanks to szuping for the hint that led to
   this fix.
 
 ### Changed
@@ -105,7 +105,7 @@ The firmware is the same as in v0.2-alpha.
 - **PicoNES PCB Gerber files.** The release now includes the Gerber files of the
   PicoNES PCB: `pico_nesPCB_v2.6.zip` with NES controller ports, and
   `pico_nesPCB_v2.8_SNES_PORTS.zip` with SNES controller ports, designed by John Edgar
-  Park ([@johnedgarpark](https://twitter.com/johnedgarpark)). See
+  Park ([johnedgarpark](https://twitter.com/johnedgarpark)). See
   [PicoNES PCB](https://github.com/PicoPlus-devel/pico-quake2#picones-pcb) in the
   README.
 
