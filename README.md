@@ -2,9 +2,10 @@
 
 A port of id Software's Quake II to boards built around the Raspberry Pi RP2350
 microcontroller: the Adafruit Fruit Jam, a Pimoroni Pico Plus 2 with the Adafruit DVI
-and microSD breakouts, a Waveshare RP2350-PiZero on the PCB by Liu Szuping, and the Pico
-Computer 3 (see [Boards](#boards)). The picture goes out over HDMI, sound
-over HDMI or a headphone output, and the game is played with a USB gamepad or a USB
+and microSD breakouts, a Waveshare RP2350-PiZero on the PCB by Liu Szuping, the Pico
+Computer 3, and the Adafruit Fruit Jam with the Fruit Jam Touch Deck 2.8" display (see
+[Boards](#boards)). The picture goes out over HDMI, or to the display of the Touch Deck,
+sound over HDMI or a headphone output, and the game is played with a USB gamepad or a USB
 keyboard and mouse. The game data is read from an SD card.
 
 > [!WARNING]
@@ -35,7 +36,7 @@ test program, which runs the same game code and reproduces the board's colour de
 ### What works
 
 - The three levels of the shareware demo, the attract demo and the menus
-- Video over HDMI at 640×480
+- Video over HDMI at 640×480, or on the 320×240 display of the Fruit Jam Touch Deck
 - Sound effects over HDMI, the Fruit Jam's headphone jack, a PCM5100A DAC on the Pico
   Plus 2 board, or the audio jack of the RP2350-PiZero PCB or the Pico Computer 3 (see
   [Sound](#sound))
@@ -44,6 +45,8 @@ test program, which runs the same game code and reproduces the board's colour de
 - NES and SNES controllers in the controller ports of the Pico Plus 2 board and the
   RP2350-PiZero PCB, and on the I/O header of the Pico Computer 3; an original SNES Mouse
   on the first two
+- Wii Classic controllers on the Fruit Jam, the Fruit Jam Touch Deck and the Pico
+  Computer 3
 - Savegames and settings on the SD card
 - Errors are shown on the screen, so no serial cable or computer is needed to find out
   what went wrong
@@ -92,6 +95,7 @@ text shown on the screen, if any.
 | Pimoroni Pico Plus 2 with the Adafruit DVI breakout and microSD breakout (pico_shared hardware configuration 2) | `pico-quake2_adafruitdvisd.uf2` |
 | Waveshare RP2350-PiZero on the PCB by Liu Szuping (pico_shared hardware configuration 18) | `pico-quake2_pizeroliupcb.uf2` |
 | [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3) (pico_shared hardware configuration 17), not yet tested | `pico-quake2_picocomputer3.uf2` |
+| Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) (pico_shared hardware configuration 19) | `pico-quake2_fruitjamtd.uf2` |
 
 The second board is the configuration the pico_shared emulators call HW_CONFIG 2, built
 on a breadboard or on the [PicoNES printed circuit board](#picones-pcb). It must use a
@@ -175,7 +179,8 @@ it HW_CONFIG 17.
   | Port 1 | GPIO 4 | GPIO 5 | GPIO 6 |
   | Port 2 | GPIO 4 | GPIO 5 | GPIO 7 |
 
-  A SNES Mouse is not supported on this board.
+  A SNES Mouse is not supported on this board. A Wii Classic controller connects to I2C0,
+  SDA on GPIO 20 and SCL on GPIO 21; see [Wii controllers](#wii-controllers).
 - **Serial console.** UART1, TX on GPIO 8 and RX on GPIO 9.
 - **LED.** The heartbeat LED on GPIO 25 blinks while level data is copied, when jumper H5
   is set to 1-2.
@@ -183,6 +188,26 @@ it HW_CONFIG 17.
 
 Support for this board in the pico_shared emulators was contributed by
 [javavi](https://github.com/javavi).
+
+### Fruit Jam Touch Deck
+
+The fifth board is the Adafruit Fruit Jam with the
+[Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) (Rev B), a 320×240
+display that plugs onto the Fruit Jam and is used instead of an HDMI screen. The
+pico_shared emulators call it HW_CONFIG 19.
+
+- **Video.** The picture is shown on the display of the Touch Deck at its full 320×240
+  resolution. There is no HDMI output, and **Video → display** is not offered. The view
+  starts at the full screen size instead of 70%.
+- **Sound.** The Fruit Jam's speaker plays, or the headphones while they are plugged in.
+- **USB.** As on the Fruit Jam: USB gamepads, keyboards and mice go in the two USB-A
+  ports.
+- **Wii controller.** As on the Fruit Jam; see [Wii controllers](#wii-controllers).
+- **Serial console.** The USB-C port of the Fruit Jam appears on a computer as a serial
+  port that carries the log messages. The Fruit Jam's UART is not used: the buttons of
+  the Touch Deck use its pins.
+- The touch screen and the buttons of the Touch Deck are not used.
+- **What to flash.** `pico-quake2_fruitjamtd.uf2`.
 
 ## PicoNES PCB
 
@@ -262,12 +287,13 @@ For questions about the case, please contact the designer on the Thingiverse pag
 - A microSD card, formatted FAT32 or exFAT, with about 60 MB of free space
 - The game data: the Quake II demo (see [Installing](#installing)), or the `baseq2`
   folder of the full game (untested, see above)
-- An HDMI screen
+- An HDMI screen, except with the Fruit Jam Touch Deck
 - A USB gamepad, or a USB keyboard and preferably a mouse; on the Pico Plus 2 board and
   the RP2350-PiZero PCB, a NES or SNES controller and a SNES Mouse can be used as well,
-  and on the Pico Computer 3 a NES or SNES controller
-- Optionally, headphones (Fruit Jam, RP2350-PiZero PCB and Pico Computer 3) or a PCM5100A
-  DAC (Pico Plus 2 board)
+  on the Pico Computer 3 a NES or SNES controller, and on the Fruit Jam, the Touch Deck
+  and the Pico Computer 3 a Wii Classic controller
+- Optionally, headphones (Fruit Jam, Touch Deck, RP2350-PiZero PCB and Pico Computer 3)
+  or a PCM5100A DAC (Pico Plus 2 board)
 
 ## Installing
 
@@ -283,7 +309,8 @@ For questions about the case, please contact the designer on the Thingiverse pag
    [Installing the demo with updateAll](#installing-the-demo-with-updateall).
    To use your own copy of Quake II instead, copy its `baseq2` folder into
    `roms/quake2` on the card.
-5. Insert the card, connect the HDMI screen and a controller, and switch the board on.
+5. Insert the card, connect the HDMI screen (not on the Touch Deck) and a controller, and
+   switch the board on.
 
 The attract demo starts. Pressing any key or button opens the main menu; a new game is
 started from **Game**.
@@ -339,11 +366,9 @@ The full game is not included.
 
 Quake II can also be started from the menu of
 [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader), which keeps several
-applications on one board. It is listed in the bootloader's **Ports** category on the
-Fruit Jam, the Pico Plus 2 board and the RP2350-PiZero PCB, and the bootloader's SD-card
-archive contains its firmware. The bootloader does not support the Pico Computer 3 yet.
-The game data is not
-part of that archive: install it in `roms/quake2` as described above, or with the
+applications on one board. It is listed in the bootloader's **Ports** category on every
+board above, and the bootloader's SD-card archive contains its firmware. The game data is
+not part of that archive: install it in `roms/quake2` as described above, or with the
 updateAll in the archive's `updateAll` folder.
 
 - Quitting the game, or pressing RESET, returns to the bootloader menu.
@@ -354,10 +379,10 @@ updateAll in the archive's `updateAll` folder.
   the bootloader and the emulators do. NES and SNES controllers in the controller ports
   work in all of them.
 - The standalone firmware files cannot be started from the bootloader. The bootloader
-  version is built with `./fruitjam-build-forbootloader.sh`,
-  `./adafruitdvisd-build-forbootloader.sh` or `./pizeroliupcb-build-forbootloader.sh`
-  (see [Building from source](#building-from-source)) and goes in `/emu/8/`, `/emu/2/`
-  or `/emu/18/` on the SD card.
+  version is built with `./<board>-build-forbootloader.sh`, for example
+  `./fruitjam-build-forbootloader.sh` (see [Building from source](#building-from-source)),
+  and goes in the folder of the board's hardware configuration on the SD card: `/emu/8/`
+  for the Fruit Jam, `/emu/2/`, `/emu/18/`, `/emu/17/` or `/emu/19/` for the Touch Deck.
 
 ## Controls
 
@@ -408,6 +433,18 @@ is accelerated: slow movements turn the view in small steps for aiming, fast mov
 turn it about as far as a USB mouse does. The mouse speed setting in **Options** applies
 to it as well.
 
+### Wii controllers
+
+On the Fruit Jam, the Fruit Jam Touch Deck and the Pico Computer 3, a Wii Classic
+Controller or Classic Controller Pro, or a NES or SNES Classic Mini controller, works like
+a USB gamepad with the same buttons. Its buttons sit in the same positions as on a SNES
+controller: **b** fires, **a** jumps, **y** crouches, **x** selects the next weapon,
+**L** / **R** (or **ZL** / **ZR**) strafe, **−** is Select and **+** is Start. The
+controller connects to I2C0, SDA on GPIO 20 and SCL on GPIO 21: on the Fruit Jam through
+its STEMMA QT connector and an adapter such as the
+[Adafruit Wii Nunchuck Adapter](https://www.adafruit.com/product/4836), on the Pico
+Computer 3 on the I/O header. It can be plugged in and out while the game runs.
+
 ### Keyboard and mouse
 
 These are the standard Quake II bindings, with two changes: the player always runs
@@ -453,8 +490,10 @@ Bindings can be changed in **Options → Customize controls**.
 The view size (**screen size**), the **brightness** and the [display mode](#display-mode)
 (**display**) are set in the **Video** menu. Only these three entries of that menu apply
 to the board; leave the others unchanged. The view
-starts at 70% of the screen to keep the frame rate up, and the brightness starts above
-the original game's default.
+starts at 70% of the screen to keep the frame rate up (on the Fruit Jam Touch Deck at the
+full screen), and the brightness starts above the original game's default. The screen size
+is kept in `config.cfg` once a setting has been changed, so a card used on both an HDMI
+board and the Touch Deck starts both at the same size from then on.
 
 Settings and key bindings are saved to the SD card when the menu is closed.
 
@@ -472,7 +511,8 @@ Savegames are written to `roms/quake2/baseq2/save/` on the SD card.
 
 ## Sound
 
-Sound plays over HDMI.
+Sound plays over HDMI. On the Fruit Jam Touch Deck it plays on the Fruit Jam's speaker,
+or on the headphones while they are plugged in.
 
 - **Fruit Jam:** while headphones are plugged into the headphone jack, sound plays there
   instead. In HDMI mode the board's speaker is not used.
@@ -483,6 +523,8 @@ Sound plays over HDMI.
 - **Pico Computer 3:** sound plays over HDMI and the audio jack at the same time.
 
 ## Display mode
+
+The Fruit Jam Touch Deck has no HDMI connector, so this setting is not offered there.
 
 The HDMI connector sends either an HDMI or a DVI signal. HDMI carries picture and sound.
 DVI carries the picture only and is meant for monitors and TVs that do not accept an HDMI
@@ -537,6 +579,7 @@ export PICO_PIO_USB_PATH=/path/to/Pico-PIO-USB
 ./adafruitdvisd-build.sh     # -> build_adafruitdvisd/src/pico/quake2.uf2
 ./pizeroliupcb-build.sh      # -> build_pizeroliupcb/src/pico/quake2.uf2
 ./picocomputer3-build.sh     # -> build_picocomputer3/src/pico/quake2.uf2
+./fruitjamtd-build.sh        # -> build_fruitjamtd/src/pico/quake2.uf2 (Touch Deck)
 ./buildAll.sh                # every release file -> releases/
 
 # pico-bootLoader versions

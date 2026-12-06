@@ -14,6 +14,9 @@
 #include "hardware/uart.h"
 #include "hardware/watchdog.h"
 #include "hardware/structs/qmi.h"
+#if Q2_USB_CDC_STDIO
+#include "tusb.h"
+#endif
 
 #include "quake2.h"
 #include "q_mem.h"
@@ -44,7 +47,11 @@ reading the stack pointer from C would get the frame wrong.
 
 static void hf_putc (char c)
 {
+#if NO_USE_UART
+	(void)c;	// no console UART (the Fruit Jam Touch Deck): uart0 is never out of reset
+#else
 	uart_putc_raw (uart_default, c);	// UART1 on the Pico Computer 3
+#endif
 }
 
 static void hf_puthex (uint32_t v)
@@ -174,6 +181,7 @@ void __attribute__((noreturn)) _exit (int status)
 	{
 		printf ("\nquake2: quit, resetting\n");
 		stdio_flush ();
+		q2_wiipad_shutdown ();
 		watchdog_reboot (0, 0, 1);
 		while (1)
 			tight_loop_contents ();
@@ -291,6 +299,17 @@ int main (void)
 	release_peripheral_reset ();
 	q2_flash_probe ();		// before the overclock and the PSRAM
 	setup_clocks ();
+#if Q2_USB_CDC_STDIO
+	// The console is USB CDC on the RP2350's own USB port (tusb_config.h). The
+	// device must be up before stdio_init_all: stdio_usb then pumps it from a
+	// low-priority interrupt for the rest of the run. clk_usb is 48 MHz from
+	// PLL_SYS here (Q2_USB_ON_PLL_SYS).
+	{
+		const tusb_rhport_init_t	dev_init = { .role = TUSB_ROLE_DEVICE, .speed = TUSB_SPEED_AUTO };
+
+		tusb_init (0, &dev_init);
+	}
+#endif
 	stdio_init_all ();
 	q2_console_attach_stdio ();
 	printf ("pico-quake2 on %s\n", Q2_BOARD_NAME);
@@ -300,6 +319,10 @@ int main (void)
 		(unsigned long)(clock_get_hz (clk_peri) / 1000000),
 		(unsigned long)(qmi_hw->m[0].timing & 0xff));
 
+	// The Wii port first, as pico-duke3D does: on the Fruit Jam the pad shares its
+	// I2C bus with the codec, and an attached pad must be quietened before the
+	// codec is set up (q2_wiipad.cpp).
+	q2_wiipad_init ();
 	// PSRAM before the display: SetupPsram stalls XIP while it runs. The SD card
 	// before the display too: it holds the display mode (HDMI or DVI) to start in
 	// (q2_settings.c). The console keeps what is printed until the display shows
@@ -332,6 +355,7 @@ int main (void)
 		} while (msec < 1);
 		Quake2_Frame (msec);
 		q2_flash_idle ();
+		q2_wiipad_poll ();
 		oldtime = newtime;
 #if Q2_STATUS_DIAG
 		report_status (newtime, &frames);

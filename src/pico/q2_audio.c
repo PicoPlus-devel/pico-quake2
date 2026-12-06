@@ -25,6 +25,9 @@
 // from the queue then, so the HDMI sink is never used in it: everything goes to I2S
 // (apply_route). A board without a working DAC is silent in DVI mode.
 //
+// The LCD of the Fruit Jam Touch Deck (Q2_LCD) has no HDMI: the sound always goes to
+// I2S there, as in DVI mode, and core1's loop is q2_lcd.c's.
+//
 // Play stops at the last painted frame instead of wrapping into stale audio: when
 // core0 stalls (a slow frame, asset caching) the sink gets silence, and the play
 // position never runs more than s_mixahead past what the engine has seen, so it
@@ -42,9 +45,13 @@
 
 #include "audio_i2s.h"
 #include "tlv320dac3100.h"
+#if Q2_LCD
+#include "q2_lcd.h"
+#else
 #include "hstx_packet.h"
 #include "hstx_data_island_queue.h"
 #include "video_output.h"
+#endif
 
 #include "client/client.h"
 #include "client/snd_loc.h"
@@ -84,6 +91,20 @@ static int16_t			prev_l, prev_r;
 static volatile bool	hold;
 static volatile bool	pumping;
 
+#if Q2_LCD
+// No HDMI on the LCD: the sink is always the jack (apply_route). These stand in for
+// the HDMI queue, which is full as far as sink_room is concerned.
+static inline void push_hdmi (int16_t l, int16_t r)
+{
+	(void)l;
+	(void)r;
+}
+
+static inline uint32_t hstx_di_queue_get_level (void)
+{
+	return DI_TARGET;
+}
+#else
 // HDMI: 4 samples per data island
 static audio_sample_t	di_acc[4];
 static int				di_count;
@@ -103,6 +124,7 @@ static void __not_in_flash_func(push_hdmi) (int16_t l, int16_t r)
 	hstx_encode_data_island (&island, &packet, false, true);
 	hstx_di_queue_push (&island);
 }
+#endif
 
 static inline void __not_in_flash_func(push_jack) (int16_t l, int16_t r)
 {
@@ -217,7 +239,11 @@ void q2_audio_release (void)
 // only reads `sink`.
 static void apply_route (void)
 {
+#if Q2_LCD
+	bool	dvi = true;		// no HDMI
+#else
 	bool	dvi = video_output_get_dvi_mode ();
+#endif
 	sink_t	s;
 
 	route_dirty = false;
@@ -290,7 +316,11 @@ qboolean SNDDMA_Init (void)
 	if (route_dirty)
 		apply_route ();
 
+#if Q2_LCD
+	q2_lcd_set_background_task (q2_audio_core1_task);
+#else
 	video_output_set_background_task (q2_audio_core1_task);
+#endif
 	printf ("q2_audio: %d Hz mix, %d Hz out\n", MIX_RATE, OUT_RATE);
 	return true;
 }
@@ -304,7 +334,11 @@ int SNDDMA_GetDMAPos (void)
 
 void SNDDMA_Shutdown (void)
 {
+#if Q2_LCD
+	q2_lcd_set_background_task (NULL);
+#else
 	video_output_set_background_task (NULL);
+#endif
 	q2_audio_hold ();
 	q2_audio_release ();
 }

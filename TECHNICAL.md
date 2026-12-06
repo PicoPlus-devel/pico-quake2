@@ -202,7 +202,8 @@ Default pad bindings, by button position (bottom = Xbox A / PlayStation cross):
 The same platform config (`QG_PlatformConfig` in `src/pico/q2_input.c`) also sets:
 - `freelook 1` and `cl_run 1`;
 - `viewsize 70`: the screen size, about 14% faster than 100 in the timedemo (22.6 fps
-  against 19.9);
+  against 19.9); `viewsize 100` on the Touch Deck (`Q2_LCD`), whose small display needs the
+  whole screen;
 - `vid_gamma 0.7`: the brightness.
 
 A saved `config.cfg` overrides all of these. The FPS counter (`cg_drawfps`) is off by

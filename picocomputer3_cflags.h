@@ -62,12 +62,13 @@
 #define PICO_AUDIO_I2S_INTERRUPT_IS_BUTTON 0
 #define I2S_AUDIO_COMPENSATE_DC_OFFSET 1	// PCM510x: DC blocker in audio_i2s.c
 #define I2S_AUDIO_RING_SIZE 4096   // samples (16 KB); q2_audio.c keeps half of it queued
-// No TLV320, and Quake II does not read a Wii pad. tlv320dac3100.c is still
-// compiled and uses WIIPAD_I2C as an i2c_inst_t *, so it must name a valid
-// instance: i2c0 is the board's system I2C on GPIO 20/21.
+// Wii extension port (NES/SNES Classic Mini, Wii Classic Controller (Pro)) on the
+// I/O header, read by src/pico/q2_wiipad.cpp: i2c0 on GPIO 20/21, the board's
+// system I2C, which it shares with the RTC. As pico-duke3D and BoardConfigs.cmake
+// HW_CONFIG 17. No TLV320 here: the codec's init never runs.
 #define WIIPAD_I2C i2c0
-#define WII_PIN_SDA -1
-#define WII_PIN_SCL -1
+#define WII_PIN_SDA 20
+#define WII_PIN_SCL 21
 
 // --- SD card (hardware SPI1; PIO-SPI fallback available) --------------------
 // GPIO 30 = SPI1 SCK, 31 = SPI1 TX, 28 = SPI1 RX; CS 33 is a plain GPIO. GPIO

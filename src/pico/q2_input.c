@@ -294,6 +294,14 @@ void QG_GetMouseDiff (int *dx, int *dy)
 	frac_y -= (int)frac_y;
 }
 
+// Screen size: 70% draws fewer pixels on HDMI; the Touch Deck's small LCD (Q2_LCD) shows the
+// view over the whole screen.
+#if Q2_LCD
+#define Q2_DEFAULT_VIEWSIZE	"100"
+#else
+#define Q2_DEFAULT_VIEWSIZE	"70"
+#endif
+
 const char *QG_PlatformConfig (void)
 {
 	return
@@ -315,6 +323,6 @@ const char *QG_PlatformConfig (void)
 		"set freelook 1\n"				// mouse and right stick look up and down
 		"set cl_run 1\n"				// always run (Shift walks)
 		// display
-		"set viewsize 70\n"			// screen size 70%: fewer pixels to draw
+		"set viewsize " Q2_DEFAULT_VIEWSIZE "\n"
 		"set vid_gamma 0.7\n";			// brightness (the options menu slider)
 }

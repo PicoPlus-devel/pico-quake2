@@ -6,6 +6,19 @@ card, and the game is played with a USB gamepad or a USB keyboard and mouse.
 
 [The files of this release are listed at the end of these notes](#downloads___).
 
+## v0.6-alpha
+
+### Added
+
+- **Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562)**
+  is now supported (`pico-quake2_fruitjamtd.uf2`). The game is shown on the display of
+  the Touch Deck instead of over HDMI, and sound plays on the Fruit Jam's speaker or
+  headphones. The game starts in full screen there. See
+  [Fruit Jam Touch Deck](https://github.com/PicoPlus-devel/pico-quake2#fruit-jam-touch-deck).
+- **Wii Classic controllers**, and NES and SNES Classic Mini controllers, on the Fruit
+  Jam, the Touch Deck and the Pico Computer 3. They work like a USB gamepad. See
+  [Wii controllers](https://github.com/PicoPlus-devel/pico-quake2#wii-controllers).
+
 ## v0.5-alpha_bl
 
 This version is built for
@@ -191,6 +204,7 @@ for details.
 | Pimoroni Pico Plus 2 with the Adafruit DVI and microSD breakouts (HW_CONFIG 2) | [pico-quake2_adafruitdvisd.uf2](https://github.com/PicoPlus-devel/pico-quake2/releases/latest/download/pico-quake2_adafruitdvisd.uf2) |
 | Waveshare RP2350-PiZero on the PCB by Liu Szuping (HW_CONFIG 18) | [pico-quake2_pizeroliupcb.uf2](https://github.com/PicoPlus-devel/pico-quake2/releases/latest/download/pico-quake2_pizeroliupcb.uf2) |
 | Pico Computer 3 (HW_CONFIG 17), not yet tested | [pico-quake2_picocomputer3.uf2](https://github.com/PicoPlus-devel/pico-quake2/releases/latest/download/pico-quake2_picocomputer3.uf2) |
+| Adafruit Fruit Jam with the Fruit Jam Touch Deck 2.8" (HW_CONFIG 19) | [pico-quake2_fruitjamtd.uf2](https://github.com/PicoPlus-devel/pico-quake2/releases/latest/download/pico-quake2_fruitjamtd.uf2) |
 
 The game data for the SD card is in
 [pico-quake2_demo_sdcard.zip](https://github.com/PicoPlus-devel/pico-quake2/releases/latest/download/pico-quake2_demo_sdcard.zip):

@@ -26,7 +26,7 @@
 # ====================================================================================
 cd "$(dirname "$0")" || exit 1
 
-RELEASE_BOARDS="fruitjam adafruitdvisd pizeroliupcb picocomputer3"
+RELEASE_BOARDS="fruitjam adafruitdvisd pizeroliupcb picocomputer3 fruitjamtd"
 
 # --- tools -------------------------------------------------------------------
 if [ -z "$PICO_SDK_PATH" ] || [ ! -f "$PICO_SDK_PATH/pico_sdk_init.cmake" ]; then

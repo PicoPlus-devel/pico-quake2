@@ -48,7 +48,9 @@ static menulist_s  		s_fs_box[2];
 static menulist_s  		s_stipple_box;
 static menulist_s  		s_paletted_texture_box;
 static menulist_s  		s_windowed_mouse;
+#if !Q2_LCD
 static menulist_s		s_display_box;		// pico-quake2: HDMI or DVI
+#endif
 static menuaction_s		s_apply_action[2];
 static menuaction_s		s_defaults_action[2];
 
@@ -69,11 +71,14 @@ static void DriverCallback( void *unused )
 
 }
 
+#if !Q2_LCD
 // pico-quake2: switches the picture at once (no "apply"), and stores the choice.
+// Not on the LCD of the Fruit Jam Touch Deck (Q2_LCD), which has no HDMI connector.
 static void DisplayCallback( void *unused )
 {
 	QG_SetDisplayDVI( s_display_box.curvalue );
 }
+#endif
 
 static void ScreenSizeCallback( void *s )
 {
@@ -341,6 +346,7 @@ void VID_MenuInit( void )
 	s_windowed_mouse.curvalue = _windowed_mouse->value;
 	s_windowed_mouse.itemnames = yesno_names;
 
+#if !Q2_LCD
 	// pico-quake2: the display mode of the HDMI connector
 	{
 		static const char *display_names[] =
@@ -358,6 +364,7 @@ void VID_MenuInit( void )
 		s_display_box.curvalue = QG_GetDisplayDVI() ? 1 : 0;
 		s_display_box.itemnames = display_names;
 	}
+#endif
 
 	s_tq_slider.generic.type	= MTYPE_SLIDER;
 	s_tq_slider.generic.x		= 0;
@@ -381,7 +388,9 @@ void VID_MenuInit( void )
 	Menu_AddItem( &s_software_menu, ( void * ) &s_fs_box[SOFTWARE_MENU] );
 	Menu_AddItem( &s_software_menu, ( void * ) &s_stipple_box );
 	Menu_AddItem( &s_software_menu, ( void * ) &s_windowed_mouse );
+#if !Q2_LCD
 	Menu_AddItem( &s_software_menu, ( void * ) &s_display_box );	// pico-quake2
+#endif
 
 	Menu_AddItem( &s_opengl_menu, ( void * ) &s_ref_list[OPENGL_MENU] );
 	Menu_AddItem( &s_opengl_menu, ( void * ) &s_mode_list[OPENGL_MENU] );

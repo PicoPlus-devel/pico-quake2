@@ -62,6 +62,17 @@ uint32_t q2_nespad_buttons (void);
 uint8_t q2_nespad_mouse_buttons (void);
 void q2_nespad_mouse_motion (int *dx, int *dy);
 
+// q2_wiipad.cpp: a Wii extension controller on the I2C port of boards that have
+// one (WII_PIN_SDA in the board header); no-ops elsewhere. q2_wiipad_init runs
+// early in main, before the codec is set up; q2_wiipad_poll reads the pad from the
+// main loop, where the codec on the same bus is driven too; q2_wiipad_buttons
+// returns the last read's io::GamePadState::Button bits, in the USB timer
+// interrupt; q2_wiipad_shutdown releases the pad before a reset.
+void q2_wiipad_init (void);
+void q2_wiipad_poll (void);
+uint32_t q2_wiipad_buttons (void);
+void q2_wiipad_shutdown (void);
+
 #ifdef __cplusplus
 }
 #endif

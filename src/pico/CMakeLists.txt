@@ -19,6 +19,7 @@ add_executable(quake2
     q2_sys.c
     q2_usb.cpp
     q2_usb_frame.c
+    q2_wiipad.cpp
     pico_bootcfg.c
     # the engine heap (not force-included with the heap redirect, see q2_force.h)
     ${CMAKE_SOURCE_DIR}/src/quake2/other/q_mem.c
@@ -59,6 +60,17 @@ target_compile_definitions(quake2 PRIVATE
 # the engine headers carry tentative definitions that must merge with libq2's
 target_compile_options(quake2 PRIVATE -fcommon)
 
+# The display: HDMI through pico_hdmi, or the ILI9341 SPI LCD of the Fruit Jam
+# Touch Deck (Q2_LCD, which its board header defines as well): q2_lcd.c, with the
+# sound always on I2S. The library keeps pico_hdmi's place in the link.
+if (Q2_LCD)
+    target_sources(quake2 PRIVATE q2_lcd.c)
+    target_compile_definitions(quake2 PRIVATE Q2_LCD=1)
+    set(Q2_DISPLAY_LIB ili9341)
+else()
+    set(Q2_DISPLAY_LIB pico_hdmi)
+endif()
+
 target_link_libraries(quake2 PRIVATE
     q2
     pico_stdlib
@@ -71,7 +83,7 @@ target_link_libraries(quake2 PRIVATE
     hardware_spi
     hardware_flash
     hardware_sync
-    pico_hdmi
+    ${Q2_DISPLAY_LIB}
     pico_audio_i2s_shared
     tlv320dac3100
     pico_fatfs
@@ -82,10 +94,34 @@ target_link_libraries(quake2 PRIVATE
     tinyusb_pico_pio_usb
     # NES/SNES controller ports (q2_nespad.cpp; unused without NES_PIN_CLK)
     pico_shared_nespad
+    # Wii extension controllers on the codec's I2C bus (q2_wiipad.cpp; compiled
+    # away with WII_PIN_SDA -1), and the bus clear it needs
+    pico_shared_wiipad
+    i2c_bus_recovery
 )
 
-pico_enable_stdio_uart(quake2 1)
-pico_enable_stdio_usb(quake2 0)
+if (Q2_USB_CDC_STDIO)
+    # The Fruit Jam Touch Deck, whose GPIO 44 (the UART's TX) is a button: stdio
+    # over USB CDC on the native USB port, free there because the host is on PIO
+    # USB. The device side of TinyUSB is started in q2_boot.c and pumped by
+    # stdio_usb's low-priority interrupt; the SDK supplies the descriptors. See
+    # tusb_config.h.
+    pico_enable_stdio_uart(quake2 0)
+    pico_enable_stdio_usb(quake2 1)
+    target_compile_definitions(quake2 PRIVATE
+        Q2_USB_CDC_STDIO=1
+        PICO_STDIO_USB_ENABLE_IRQ_BACKGROUND_TASK=1
+        PICO_STDIO_USB_ENABLE_TINYUSB_INIT=0
+        PICO_STDIO_USB_USE_DEFAULT_DESCRIPTORS=1
+        PICO_STDIO_USB_ENABLE_RESET_VIA_VENDOR_INTERFACE=0
+        PICO_STDIO_USB_ENABLE_RESET_VIA_BAUD_RATE=0
+        PICO_STDIO_USB_STDOUT_TIMEOUT_US=10000
+    )
+    target_link_libraries(quake2 PRIVATE tinyusb_device pico_unique_id)
+else()
+    pico_enable_stdio_uart(quake2 1)
+    pico_enable_stdio_usb(quake2 0)
+endif()
 
 q2_use_psram_linker_script(quake2)
 
