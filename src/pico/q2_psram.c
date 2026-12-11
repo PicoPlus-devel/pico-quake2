@@ -33,18 +33,20 @@ const char *q2_psram_error (void)
 
 void q2_psram_init (void)
 {
-	int32_t	size = SetupPsram (PSRAM_CS_PIN);
+	int		cs;
+	int32_t	size = SetupPsramWithFallback (PSRAM_CS_PIN, &cs);
 	size_t	data_len = (size_t)(__psram_data_end - __psram_data_start);
 	size_t	bss_len = (size_t)(__psram_bss_end - __psram_bss_start);
 
 	if (size <= 0)
 	{
 		snprintf (error_buf, sizeof(error_buf),
-			"No PSRAM found on GPIO %d.\nQuake II needs 8 MB of PSRAM.", PSRAM_CS_PIN);
+			"No PSRAM found on GPIO %d%s.\nQuake II needs 8 MB of PSRAM.",
+			PSRAM_CS_PIN, PSRAM_FALLBACK_TEXT(PSRAM_CS_PIN));
 		error = error_buf;
 		return;
 	}
-	printf ("q2_psram: %ld KB on GPIO %d\n", (long)(size / 1024), PSRAM_CS_PIN);
+	printf ("q2_psram: %ld KB on GPIO %d\n", (long)(size / 1024), cs);
 	if (size < Q2_PSRAM_REQUIRED)
 	{
 		snprintf (error_buf, sizeof(error_buf),
