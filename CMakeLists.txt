@@ -17,6 +17,10 @@ set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 #   pizeroliupcb  Waveshare RP2350-PiZero on Liu Szuping's PCB
 #                                      (HW_CONFIG 18, PIO-USB, PCM5102, NES/SNES ports)
 #   picocomputer3 Pico Computer 3      (HW_CONFIG 17, native USB, PCM5102, NES/SNES ports)
+#   murmulatorm2  Murmulator M2 with a Pico Plus 2
+#                                      (HW_CONFIG 13, native USB, PCM5100A, NES/SNES ports, Wii)
+#   olimexpicopc  Olimex RP2040-PICO-PC with a Pico Plus 2
+#                                      (HW_CONFIG 15, native USB, PWM jack, one NES/SNES port)
 #
 set(Q2_BOARD "fruitjam" CACHE STRING "Board tag: selects <tag>_cflags.h")
 if (NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${Q2_BOARD}_cflags.h")
@@ -77,6 +81,10 @@ option(BUILD_FOR_BOOTLOADER "Link for the pico-bootLoader app partition" OFF)
 # unchanged.
 option(Q2_LCD "ILI9341 SPI LCD instead of HDMI (Fruit Jam Touch Deck)" OFF)
 option(Q2_USB_CDC_STDIO "stdio over USB CDC on the native USB port" OFF)
+# Murmulator M2 and Olimex RP2040-PICO-PC: GPIO 0/1, the UART's pins, are the M2's Wii
+# port and the Olimex's PS/2 port, and the native USB port is the USB host, so there is
+# no console at all (as pico-duke3D's DUKE_NO_STDIO_UART). Set by their build scripts.
+option(Q2_NO_STDIO_UART "no stdio at all: the UART pins are used for something else" OFF)
 if (BUILD_FOR_BOOTLOADER)
     add_compile_definitions(BUILD_FOR_BOOTLOADER=1)
 endif()
@@ -139,6 +147,9 @@ add_subdirectory(3rdparty/pico_shared_drivers/nespad)
 # Wii extension controllers over I2C. Linked on every board: wiipad.cpp and
 # q2_wiipad.cpp compile away when the board header sets WII_PIN_SDA to -1.
 add_subdirectory(3rdparty/pico_shared_drivers/wiipad)
+# The PWM audio jack of the Olimex RP2040-PICO-PC. Linked on every board: pwm_audio.c
+# compiles to nothing when the board header does not set PWM_AUDIO_PIN_L.
+add_subdirectory(3rdparty/pico_shared_drivers/pwm_audio)
 
 include(cmake/q2_engine.cmake)
 

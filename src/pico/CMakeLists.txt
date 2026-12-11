@@ -98,6 +98,8 @@ target_link_libraries(quake2 PRIVATE
     # away with WII_PIN_SDA -1), and the bus clear it needs
     pico_shared_wiipad
     i2c_bus_recovery
+    # the PWM audio jack (q2_audio.c; compiled away without PWM_AUDIO_PIN_L)
+    pico_shared_pwm_audio
 )
 
 if (Q2_USB_CDC_STDIO)
@@ -118,6 +120,11 @@ if (Q2_USB_CDC_STDIO)
         PICO_STDIO_USB_STDOUT_TIMEOUT_US=10000
     )
     target_link_libraries(quake2 PRIVATE tinyusb_device pico_unique_id)
+elseif (Q2_NO_STDIO_UART)
+    # Murmulator M2 and Olimex RP2040-PICO-PC: GPIO 0/1 are taken, so printf goes only
+    # to the console on the screen (q2_console.c).
+    pico_enable_stdio_uart(quake2 0)
+    pico_enable_stdio_usb(quake2 0)
 else()
     pico_enable_stdio_uart(quake2 1)
     pico_enable_stdio_usb(quake2 0)
