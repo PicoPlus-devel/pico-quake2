@@ -44,6 +44,8 @@ Boards. Each has a `<tag>_cflags.h`, force-included into every translation unit,
 | `adafruitdvisd` | pico_shared HW_CONFIG 2: Pimoroni Pico Plus 2 with the Adafruit DVI breakout (HSTX on GPIO 12–19, not inverted) and microSD breakout (SPI0 on GPIO 2–5); USB host on the native USB port (USB-C); NES/SNES ports on GPIO 6–8 and 9–11; optional PCM5100A on GPIO 26–28 | `pico2` |
 | `pizeroliupcb` | pico_shared HW_CONFIG 18: Waveshare RP2350-PiZero on Liu Szuping's PCB. HSTX on GPIO 12–19, inverted, as on the Fruit Jam; the PiZero's SD slot on SPI1 (SCK 30, MOSI 31, MISO 40, CS 43); PIO-USB on GPIO 28/29 without a VBUS switch; NES/SNES ports on GPIO 2–4 and 5–7; PCM5102 on GPIO 9–11; PSRAM soldered on, CS 47; UART0 on GPIO 0/1 | `waveshare_rp2350_pizero` (in `boards/`) |
 | `picocomputer3` | pico_shared HW_CONFIG 17: Pico Computer 3, not yet tested on hardware. HSTX on GPIO 12–19, inverted, as on the Fruit Jam; SD slot on SPI1 (SCK 30, MOSI 31, MISO 28, CS 33); USB host on the native controller, behind the board's four-port hub; NES/SNES ports on the I/O header with shared CLK 4 and LAT 5, DATA 6 and 7; PCM5102 on GPIO 10/11 (BCK, LRCK) and 22 (DIN); PSRAM on the board, CS 47; UART1 on GPIO 8/9 | `weact_studio_rp2350b_core` |
+| `murmulatorm2` | pico_shared HW_CONFIG 13: Murmulator M2 with a Pimoroni Pico Plus 2, not yet tested on hardware. HSTX on GPIO 12–19, inverted; SD slot on SPI0 (SCK 6, MOSI 7, MISO 4, CS 5); USB host on the native USB port; NES/SNES ports with shared CLK 20 and LAT 21, DATA 26 and 27; PCM5100A on GPIO 9 (DIN) and 10/11 (BCK, LRCK); Wii port on I2C0, GPIO 0/1; PSRAM CS 8 in the header, 47 on the Pico Plus 2; no UART | `pico2` |
+| `olimexpicopc` | pico_shared HW_CONFIG 15: Olimex RP2040-PICO-PC with a Pimoroni Pico Plus 2, tested except the NES/SNES port. HSTX on GPIO 12–19, inverted, D1 and D2 swapped; SD slot on SPI0 (SCK 6, MOSI 7, MISO 4, CS 22); USB host on the native USB port (USB-A); one NES/SNES port on the UEXT connector, CLK 5, DATA 20, LAT 9; no I2S, PWM audio jack on GPIO 28 (left) and 27 (right); PSRAM CS 8 in the header, 47 on the Pico Plus 2; no UART | `pico2` |
 
 `pico2` is what pico_shared's `bld.sh` uses for HW_CONFIG 2. Its header declares an
 RP2350A with 4 MB of flash, but GPIO 47 (PSRAM chip select) is still driven, and the
@@ -65,6 +67,21 @@ selects the shared-pin PIO program in the vendored `nespad.cpp`, as on the Murmu
 program lacks the timing the SNES Mouse needs, so `NESPAD_SNES_MOUSE` is off on this board.
 The four USB-A ports are behind the board's hub; `tusb_config.h` allows one hub and three
 devices.
+
+`murmulatorm2` and `olimexpicopc` follow pico_shared's HW_CONFIG 13 and 15 pin maps, but
+Quake II needs the 16 MB of flash and 8 MB of PSRAM of a Pimoroni Pico Plus 2 in place of
+the Pico 2. They are built with `pico2` and the flash size override, as `adafruitdvisd`.
+pico_shared puts the PSRAM chip select on GPIO 8 on both boards; the headers keep that, and
+`SetupPsramWithFallback()` finds the Pico Plus 2's PSRAM on GPIO 47. GPIO 0/1 are the M2's
+Wii port and the Olimex's PS/2 port, so their build scripts pass `-DQ2_NO_STDIO_UART=ON`:
+no stdio driver at all, and printf only reaches the on-screen boot console. The M2 uses the
+shared-pin NES program (`HW_CONFIG 13`) and starts in DVI mode (`PICO_BOARD_DEFAULT_DVI`
+in `pico_bootcfg.h`), as the emulators do. The Olimex has no I2S DAC: `q2_audio.c` sends the
+jack's samples to pico_shared's `pwm_audio` (`3rdparty/pico_shared_drivers/pwm_audio`, with
+the `pwm_audio_get_fill()` addition from pico-duke3D) and keeps it half full (1024 of 2048
+frames); `pwm_audio` drops or repeats a sample when its fill drifts, which absorbs the
+small difference between its clock and HDMI's. The PWM interrupt runs on core0 and is
+masked with the others while flash is written.
 
 **pico-bootLoader builds.** `<tag>-build-forbootloader.sh` runs `<tag>-build.sh` with
 `-DBUILD_FOR_BOOTLOADER=ON` in `build_bl_<tag>`.
@@ -105,7 +122,8 @@ Bring-up and debugging:
     set up yet, and BOOTSEL forces SD1's input low. A zero readback in that state does not
     mean the flash is erased.
 - **UART:** the console runs at 115200 baud on GPIO 44/45 (Fruit Jam), GPIO 8/9 (UART1,
-  Pico Computer 3) or GPIO 0/1 (the other boards). Lines typed on it run as console
+  Pico Computer 3) or GPIO 0/1 (the other boards, except the Murmulator M2 and the Olimex
+  RP2040-PICO-PC, which have none). Lines typed on it run as console
   commands. A build with `Q2_STATUS_DIAG=1` (`src/pico/q2_boot.c`) also prints a status
   line every 5 seconds (fps, PSRAM heap, SRAM heap, flash cache, stack, failed USB
   transfers, surface-cache rebuilds); it is off by default. To turn it on, configure a

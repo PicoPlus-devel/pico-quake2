@@ -18,6 +18,11 @@ card, and the game is played with a USB gamepad or a USB keyboard and mouse.
 - **Wii Classic controllers**, and NES and SNES Classic Mini controllers, on the Fruit
   Jam, the Touch Deck and the Pico Computer 3. They work like a USB gamepad. See
   [Wii controllers](https://github.com/PicoPlus-devel/pico-quake2#wii-controllers).
+- **Murmulator M2** (`pico-quake2_murmulatorm2.uf2`) and **Olimex RP2040-PICO-PC**
+  (`pico-quake2_olimexpicopc.uf2`), both with a Pimoroni Pico Plus 2 in place of the Pico
+  2, are now supported. The Olimex has been tested, except a NES or SNES controller on its
+  UEXT connector; the Murmulator M2 has not been tested yet. See
+  [Boards](https://github.com/PicoPlus-devel/pico-quake2#boards).
 
 ## v0.5-alpha_bl
 
@@ -205,6 +210,8 @@ for details.
 | Waveshare RP2350-PiZero on the PCB by Liu Szuping (HW_CONFIG 18) | [pico-quake2_pizeroliupcb.uf2](https://github.com/PicoPlus-devel/pico-quake2/releases/latest/download/pico-quake2_pizeroliupcb.uf2) |
 | Pico Computer 3 (HW_CONFIG 17), not yet tested | [pico-quake2_picocomputer3.uf2](https://github.com/PicoPlus-devel/pico-quake2/releases/latest/download/pico-quake2_picocomputer3.uf2) |
 | Adafruit Fruit Jam with the Fruit Jam Touch Deck 2.8" (HW_CONFIG 19) | [pico-quake2_fruitjamtd.uf2](https://github.com/PicoPlus-devel/pico-quake2/releases/latest/download/pico-quake2_fruitjamtd.uf2) |
+| Murmulator M2 with a Pimoroni Pico Plus 2 (HW_CONFIG 13), not yet tested | [pico-quake2_murmulatorm2.uf2](https://github.com/PicoPlus-devel/pico-quake2/releases/latest/download/pico-quake2_murmulatorm2.uf2) |
+| Olimex RP2040-PICO-PC with a Pimoroni Pico Plus 2 (HW_CONFIG 15) | [pico-quake2_olimexpicopc.uf2](https://github.com/PicoPlus-devel/pico-quake2/releases/latest/download/pico-quake2_olimexpicopc.uf2) |
 
 The game data for the SD card is in
 [pico-quake2_demo_sdcard.zip](https://github.com/PicoPlus-devel/pico-quake2/releases/latest/download/pico-quake2_demo_sdcard.zip):

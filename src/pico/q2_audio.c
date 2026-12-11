@@ -25,6 +25,12 @@
 // from the queue then, so the HDMI sink is never used in it: everything goes to I2S
 // (apply_route). A board without a working DAC is silent in DVI mode.
 //
+// A board without I2S but with a PWM audio jack (the Olimex RP2040-PICO-PC,
+// PWM_AUDIO_PIN_L in its header) has the jack on pico_shared's pwm_audio instead: it
+// plays with HDMI as a PCM5100A does, and alone in DVI mode, kept about half full
+// (PWM_TARGET). pwm_audio absorbs the small difference between its clock (clk_sys)
+// and HDMI's by dropping or repeating a sample.
+//
 // The LCD of the Fruit Jam Touch Deck (Q2_LCD) has no HDMI: the sound always goes to
 // I2S there, as in DVI mode, and core1's loop is q2_lcd.c's.
 //
@@ -45,6 +51,7 @@
 
 #include "audio_i2s.h"
 #include "tlv320dac3100.h"
+#include "pwm_audio.h"				// the PWM audio jack (no-op stubs without one)
 #if Q2_LCD
 #include "q2_lcd.h"
 #else
@@ -68,12 +75,16 @@ extern int	soundtime;			// client/snd_dma.c
 // How much audio the sinks are kept filled with
 #define DI_TARGET		192			// data islands (4 samples each, 17 ms) of the 256-island HDMI queue
 #define I2S_TARGET		2048		// samples (46 ms) of the I2S ring (I2S_AUDIO_RING_SIZE 4096)
+#define PWM_TARGET		1024		// frames (23 ms) of pwm_audio's 2048: half, where it starts
 
 // The board's I2S DAC (board header); TLV320 is the Fruit Jam's codec with its jack
 #ifndef Q2_AUDIO_I2S_DRIVER
 #define Q2_AUDIO_I2S_DRIVER	PICO_AUDIO_I2S_DRIVER_TLV320
 #endif
 #define HAS_JACK_DETECT	(Q2_AUDIO_I2S_DRIVER == PICO_AUDIO_I2S_DRIVER_TLV320)
+#define HAS_I2S			(Q2_AUDIO_I2S_DRIVER != PICO_AUDIO_I2S_DRIVER_NONE)
+// The jack is the PWM output on a board without I2S that has one
+#define JACK_IS_PWM		(!HAS_I2S && PWM_AUDIO_IS_ENABLED)
 
 typedef enum { SINK_HDMI, SINK_JACK, SINK_BOTH } sink_t;
 
@@ -83,6 +94,7 @@ static volatile uint32_t	painted_end;			// play_pos value up to which the ring i
 static uint32_t			seen_pos;				// play_pos as of the last SNDDMA_GetDMAPos
 static volatile sink_t	sink = SINK_HDMI;
 static bool				i2s_ok;
+static bool				jack_ok;		// i2s_ok, or a PWM jack
 static bool				hp_in;			// headphones plugged in (TLV320 jack detect)
 static bool				route_dirty = true;	// sink to be decided again (core0)
 static int16_t			prev_l, prev_r;
@@ -128,7 +140,11 @@ static void __not_in_flash_func(push_hdmi) (int16_t l, int16_t r)
 
 static inline void __not_in_flash_func(push_jack) (int16_t l, int16_t r)
 {
+#if JACK_IS_PWM
+	pwm_audio_push (l, r);
+#else
 	audio_i2s_enqueue_sample (((uint32_t)(uint16_t)l << 16) | (uint16_t)r);
+#endif
 }
 
 static inline void __not_in_flash_func(push) (sink_t s, int16_t l, int16_t r)
@@ -148,8 +164,13 @@ static int __not_in_flash_func(sink_room) (sink_t s, int *i2s_free)
 	*i2s_free = i2s_ok ? audio_i2s_get_freebuffer_size () : 0;
 	if (s != SINK_HDMI)
 	{
+#if JACK_IS_PWM
+		int	queued = (int)pwm_audio_get_fill ();
+		jack = queued < PWM_TARGET ? PWM_TARGET - queued : 0;
+#else
 		int	queued = I2S_AUDIO_RING_SIZE - 1 - *i2s_free;
 		jack = queued < I2S_TARGET ? I2S_TARGET - queued : 0;
+#endif
 	}
 	if (s != SINK_JACK)
 	{
@@ -247,7 +268,7 @@ static void apply_route (void)
 	sink_t	s;
 
 	route_dirty = false;
-	if (!i2s_ok)
+	if (!jack_ok)
 		s = SINK_HDMI;
 	else if (HAS_JACK_DETECT)
 	{
@@ -261,8 +282,9 @@ static void apply_route (void)
 	if (s != sink)
 	{
 		sink = s;
-		printf ("q2_audio: %s\n", s == SINK_HDMI ? "HDMI" : s == SINK_BOTH ? "HDMI and I2S"
-			: !HAS_JACK_DETECT ? "I2S" : hp_in ? "headphones" : "speaker");
+		printf ("q2_audio: %s\n", s == SINK_HDMI ? "HDMI"
+			: s == SINK_BOTH ? (JACK_IS_PWM ? "HDMI and PWM jack" : "HDMI and I2S")
+			: JACK_IS_PWM ? "PWM jack" : !HAS_JACK_DETECT ? "I2S" : hp_in ? "headphones" : "speaker");
 	}
 }
 
@@ -301,10 +323,16 @@ qboolean SNDDMA_Init (void)
 	if (!hw_up)
 	{
 		hw_up = true;
+#if HAS_I2S
 		dma_channel_claim (I2S_DMA_CHAN);
 		i2s_ok = audio_i2s_setup (Q2_AUDIO_I2S_DRIVER, OUT_RATE, I2S_DMA_CHAN) != NULL;
-		if (!i2s_ok)
+#endif
+		pwm_audio_init (OUT_RATE);	// the PWM jack's interrupt runs on this core (core0)
+		jack_ok = i2s_ok || JACK_IS_PWM;
+		if (!jack_ok)
 			printf ("q2_audio: no I2S, HDMI only\n");
+		else if (!i2s_ok)
+			printf ("q2_audio: PWM audio jack\n");
 		else if (HAS_JACK_DETECT)
 		{
 			audio_i2s_muteInternalSpeaker (true);
