@@ -5,9 +5,9 @@ microcontroller: the Adafruit Fruit Jam, a Pimoroni Pico Plus 2 with the Adafrui
 and microSD breakouts, a Waveshare RP2350-PiZero on the PCB by Liu Szuping, the Pico
 Computer 3, the Adafruit Fruit Jam with the Fruit Jam Touch Deck 2.8" display, and the
 Murmulator M2 and the Olimex RP2040-PICO-PC with a Pimoroni Pico Plus 2 (see
-[Boards](#boards)). The picture goes out over HDMI, or to the display of the Touch Deck,
-sound over HDMI or a headphone output, and the game is played with a USB gamepad or a USB
-keyboard and mouse. The game data is read from an SD card.
+[Boards](#boards)). The picture goes out over HDMI, or to an LCD screen, starting with the
+display of the Touch Deck, sound over HDMI or a headphone output, and the game is played
+with a USB gamepad or a USB keyboard and mouse. The game data is read from an SD card.
 
 > [!WARNING]
 > **This is an early pre-release, and a lot remains to be fixed.** The three levels of

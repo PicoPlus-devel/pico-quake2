@@ -3,6 +3,7 @@
 pico-quake2 is a port of id Software's Quake II to boards built around the Raspberry Pi
 RP2350 microcontroller. The picture goes out over HDMI, the game data is read from an SD
 card, and the game is played with a USB gamepad or a USB keyboard and mouse.
+Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck.
 
 [The files of this release are listed at the end of these notes](#downloads___).
 
