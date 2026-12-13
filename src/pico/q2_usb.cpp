@@ -8,8 +8,9 @@
 // seen: the HID driver only re-arms an endpoint from tuh_task, and a device
 // reports nothing but its latest state. Each tick passes a sample to
 // q2_input_sample (q2_input.c), with the NES/SNES controller ports
-// (q2_nespad.cpp) merged into the gamepad buttons, and a SNES Mouse in one of
-// them into the mouse.
+// (q2_nespad.cpp) and a Wii extension controller (q2_wiipad.cpp, read by the main
+// loop) merged into the gamepad buttons, and a SNES Mouse in one of the ports into
+// the mouse.
 //
 // With PIO-USB, the 1 ms USB frame runs from its own SRAM-resident interrupt
 // (q2_usb_frame.c), which also keeps SOFs going while flash is written. The
@@ -92,6 +93,7 @@ static void usb_sample (void)
 	m.wheel = 0;
 
 	s.pad_buttons |= q2_nespad_buttons ();
+	s.pad_buttons |= q2_wiipad_buttons ();	// the main loop's last read
 	s.mouse_buttons |= q2_nespad_mouse_buttons ();	// of the read just collected
 
 	q2_input_sample (&s);

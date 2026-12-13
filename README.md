@@ -2,10 +2,12 @@
 
 A port of id Software's Quake II to boards built around the Raspberry Pi RP2350
 microcontroller: the Adafruit Fruit Jam, a Pimoroni Pico Plus 2 with the Adafruit DVI
-and microSD breakouts, a Waveshare RP2350-PiZero on the PCB by Liu Szuping, and the Pico
-Computer 3 (see [Boards](#boards)). The picture goes out over HDMI, sound
-over HDMI or a headphone output, and the game is played with a USB gamepad or a USB
-keyboard and mouse. The game data is read from an SD card.
+and microSD breakouts, a Waveshare RP2350-PiZero on the PCB by Liu Szuping, the Pico
+Computer 3, the Adafruit Fruit Jam with the Fruit Jam Touch Deck 2.8" display, and the
+Murmulator M2 and the Olimex RP2040-PICO-PC with a Pimoroni Pico Plus 2 (see
+[Boards](#boards)). The picture goes out over HDMI, or to an LCD screen, starting with the
+display of the Touch Deck, sound over HDMI or a headphone output, and the game is played
+with a USB gamepad or a USB keyboard and mouse. The game data is read from an SD card.
 
 > [!WARNING]
 > **This is an early pre-release, and a lot remains to be fixed.** The three levels of
@@ -35,15 +37,18 @@ test program, which runs the same game code and reproduces the board's colour de
 ### What works
 
 - The three levels of the shareware demo, the attract demo and the menus
-- Video over HDMI at 640×480
+- Video over HDMI at 640×480, or on the 320×240 display of the Fruit Jam Touch Deck
 - Sound effects over HDMI, the Fruit Jam's headphone jack, a PCM5100A DAC on the Pico
-  Plus 2 board, or the audio jack of the RP2350-PiZero PCB or the Pico Computer 3 (see
-  [Sound](#sound))
+  Plus 2 board, or the audio jack of the RP2350-PiZero PCB, the Pico Computer 3, the
+  Murmulator M2 or the Olimex RP2040-PICO-PC (see [Sound](#sound))
 - USB gamepad, keyboard and mouse input, tested with a DualShock 4 and a USB keyboard and
   mouse (see [Controls](#controls))
-- NES and SNES controllers in the controller ports of the Pico Plus 2 board and the
-  RP2350-PiZero PCB, and on the I/O header of the Pico Computer 3; an original SNES Mouse
-  on the first two
+- NES and SNES controllers in the controller ports of the Pico Plus 2 board, the
+  RP2350-PiZero PCB and the Murmulator M2, on the I/O header of the Pico Computer 3, and
+  on the UEXT connector of the Olimex RP2040-PICO-PC; an original SNES Mouse on the first
+  two
+- Wii Classic controllers on the Fruit Jam, the Fruit Jam Touch Deck, the Pico Computer 3
+  and the Murmulator M2
 - Savegames and settings on the SD card
 - Errors are shown on the screen, so no serial cable or computer is needed to find out
   what went wrong
@@ -92,6 +97,9 @@ text shown on the screen, if any.
 | Pimoroni Pico Plus 2 with the Adafruit DVI breakout and microSD breakout (pico_shared hardware configuration 2) | `pico-quake2_adafruitdvisd.uf2` |
 | Waveshare RP2350-PiZero on the PCB by Liu Szuping (pico_shared hardware configuration 18) | `pico-quake2_pizeroliupcb.uf2` |
 | [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3) (pico_shared hardware configuration 17), not yet tested | `pico-quake2_picocomputer3.uf2` |
+| Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) (pico_shared hardware configuration 19) | `pico-quake2_fruitjamtd.uf2` |
+| Murmulator M2 with a Pimoroni Pico Plus 2 (pico_shared hardware configuration 13), not yet tested | `pico-quake2_murmulatorm2.uf2` |
+| Olimex RP2040-PICO-PC with a Pimoroni Pico Plus 2 (pico_shared hardware configuration 15) | `pico-quake2_olimexpicopc.uf2` |
 
 The second board is the configuration the pico_shared emulators call HW_CONFIG 2, built
 on a breadboard or on the [PicoNES printed circuit board](#picones-pcb). It must use a
@@ -175,7 +183,8 @@ it HW_CONFIG 17.
   | Port 1 | GPIO 4 | GPIO 5 | GPIO 6 |
   | Port 2 | GPIO 4 | GPIO 5 | GPIO 7 |
 
-  A SNES Mouse is not supported on this board.
+  A SNES Mouse is not supported on this board. A Wii Classic controller connects to I2C0,
+  SDA on GPIO 20 and SCL on GPIO 21; see [Wii controllers](#wii-controllers).
 - **Serial console.** UART1, TX on GPIO 8 and RX on GPIO 9.
 - **LED.** The heartbeat LED on GPIO 25 blinks while level data is copied, when jumper H5
   is set to 1-2.
@@ -183,6 +192,75 @@ it HW_CONFIG 17.
 
 Support for this board in the pico_shared emulators was contributed by
 [javavi](https://github.com/javavi).
+
+### Fruit Jam Touch Deck
+
+<img src="docs/images/TouchDeck.jpg" width="400" alt="The Fruit Jam Touch Deck 2.8-inch display (Rev A) on a Fruit Jam">
+
+The fifth board is the Adafruit Fruit Jam with the
+[Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) (Rev A), a 320×240
+display that plugs onto the Fruit Jam and is used instead of an HDMI screen. The
+pico_shared emulators call it HW_CONFIG 19.
+
+- **Video.** The picture is shown on the display of the Touch Deck at its full 320×240
+  resolution. There is no HDMI output, and **Video → display** is not offered. The view
+  starts at the full screen size instead of 70%.
+- **Sound.** The Fruit Jam's speaker plays, or the headphones while they are plugged in.
+- **USB.** As on the Fruit Jam: USB gamepads, keyboards and mice go in the two USB-A
+  ports.
+- **Wii controller.** As on the Fruit Jam; see [Wii controllers](#wii-controllers).
+- **Serial console.** The USB-C port of the Fruit Jam appears on a computer as a serial
+  port that carries the log messages. The Fruit Jam's UART is not used: the buttons of
+  the Touch Deck use its pins.
+- The touch screen and the buttons of the Touch Deck are not used.
+- **What to flash.** `pico-quake2_fruitjamtd.uf2`.
+
+### Murmulator M2 with a Pico Plus 2
+
+The sixth board is the Murmulator M2, a carrier board for a Pico-shaped RP2350 module with
+an HDMI connector, a microSD card slot, a PCM5100A audio DAC, two NES/SNES controller ports
+and a Wii controller port. The pico_shared emulators call it HW_CONFIG 13. Quake II needs
+16 MB of flash memory and 8 MB of PSRAM, so the module must be a
+[Pimoroni Pico Plus 2](https://shop.pimoroni.com/products/pimoroni-pico-plus-2) instead of
+a Raspberry Pi Pico 2.
+
+> [!NOTE]
+> Quake II has not yet been tested on this board.
+
+- **Video and sound.** The picture goes out over the HDMI connector. Sound plays over HDMI
+  and the audio jack at the same time. The game starts in DVI mode, as the emulators do on
+  this board, and DVI carries no sound to the screen: choose HDMI under
+  **Video → display** for sound on the TV (see [Display mode](#display-mode)).
+- **USB.** USB gamepads, keyboards and mice go in the USB-C port of the Pico Plus 2 through
+  a USB OTG adapter; several devices need a USB hub.
+- **Controllers.** Up to two NES or SNES controllers in the controller ports, and a Wii
+  Classic controller in the Wii port; see [NES and SNES controllers](#nes-and-snes-controllers)
+  and [Wii controllers](#wii-controllers). A SNES Mouse is not supported on this board.
+- **Serial console.** None: the UART's pins are used by the Wii port. The start-up
+  messages are shown on the screen.
+- **What to flash.** `pico-quake2_murmulatorm2.uf2`.
+
+### Olimex RP2040-PICO-PC with a Pico Plus 2
+
+The seventh board is the Olimex RP2040-PICO-PC, a carrier board for a Pico-shaped module
+with an HDMI connector, a microSD card slot, a USB-A port, an audio jack and a UEXT
+connector. The pico_shared emulators call it HW_CONFIG 15. As on the Murmulator M2, the
+module must be a Pimoroni Pico Plus 2.
+
+> [!NOTE]
+> A NES or SNES controller on the UEXT connector has not yet been tested.
+
+- **Video and sound.** The picture goes out over the HDMI connector. Sound plays over HDMI
+  and the audio jack at the same time, and in DVI mode on the audio jack only. The board
+  has no audio DAC: the audio jack is driven by PWM.
+- **USB.** USB gamepads, keyboards and mice go in the USB-A port; several devices need a
+  USB hub.
+- **Controllers.** One NES or SNES controller connects to the UEXT connector; see
+  [NES and SNES controllers](#nes-and-snes-controllers). The board has no Wii controller
+  port, and a SNES Mouse is not supported on it.
+- **Serial console.** None: the UART's pins are the board's PS/2 port, which is not used.
+  The start-up messages are shown on the screen.
+- **What to flash.** `pico-quake2_olimexpicopc.uf2`.
 
 ## PicoNES PCB
 
@@ -262,12 +340,15 @@ For questions about the case, please contact the designer on the Thingiverse pag
 - A microSD card, formatted FAT32 or exFAT, with about 60 MB of free space
 - The game data: the Quake II demo (see [Installing](#installing)), or the `baseq2`
   folder of the full game (untested, see above)
-- An HDMI screen
+- An HDMI screen, except with the Fruit Jam Touch Deck
 - A USB gamepad, or a USB keyboard and preferably a mouse; on the Pico Plus 2 board and
   the RP2350-PiZero PCB, a NES or SNES controller and a SNES Mouse can be used as well,
-  and on the Pico Computer 3 a NES or SNES controller
-- Optionally, headphones (Fruit Jam, RP2350-PiZero PCB and Pico Computer 3) or a PCM5100A
-  DAC (Pico Plus 2 board)
+  on the Pico Computer 3, the Murmulator M2 and the Olimex RP2040-PICO-PC a NES or SNES
+  controller, and on the Fruit Jam, the Touch Deck, the Pico Computer 3 and the
+  Murmulator M2 a Wii Classic controller
+- On the Murmulator M2 and the Olimex RP2040-PICO-PC, a Pimoroni Pico Plus 2 as the module
+- Optionally, headphones (Fruit Jam, Touch Deck, RP2350-PiZero PCB, Pico Computer 3,
+  Murmulator M2 and Olimex RP2040-PICO-PC) or a PCM5100A DAC (Pico Plus 2 board)
 
 ## Installing
 
@@ -283,7 +364,8 @@ For questions about the case, please contact the designer on the Thingiverse pag
    [Installing the demo with updateAll](#installing-the-demo-with-updateall).
    To use your own copy of Quake II instead, copy its `baseq2` folder into
    `roms/quake2` on the card.
-5. Insert the card, connect the HDMI screen and a controller, and switch the board on.
+5. Insert the card, connect the HDMI screen (not on the Touch Deck) and a controller, and
+   switch the board on.
 
 The attract demo starts. Pressing any key or button opens the main menu; a new game is
 started from **Game**.
@@ -339,11 +421,10 @@ The full game is not included.
 
 Quake II can also be started from the menu of
 [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader), which keeps several
-applications on one board. It is listed in the bootloader's **Ports** category on the
-Fruit Jam, the Pico Plus 2 board and the RP2350-PiZero PCB, and the bootloader's SD-card
-archive contains its firmware. The bootloader does not support the Pico Computer 3 yet.
-The game data is not
-part of that archive: install it in `roms/quake2` as described above, or with the
+applications on one board. It is listed in the bootloader's **Ports** category on every
+board above except the Murmulator M2 and the Olimex RP2040-PICO-PC, and the bootloader's
+SD-card archive contains its firmware. The game data is
+not part of that archive: install it in `roms/quake2` as described above, or with the
 updateAll in the archive's `updateAll` folder.
 
 - Quitting the game, or pressing RESET, returns to the bootloader menu.
@@ -354,10 +435,10 @@ updateAll in the archive's `updateAll` folder.
   the bootloader and the emulators do. NES and SNES controllers in the controller ports
   work in all of them.
 - The standalone firmware files cannot be started from the bootloader. The bootloader
-  version is built with `./fruitjam-build-forbootloader.sh`,
-  `./adafruitdvisd-build-forbootloader.sh` or `./pizeroliupcb-build-forbootloader.sh`
-  (see [Building from source](#building-from-source)) and goes in `/emu/8/`, `/emu/2/`
-  or `/emu/18/` on the SD card.
+  version is built with `./<board>-build-forbootloader.sh`, for example
+  `./fruitjam-build-forbootloader.sh` (see [Building from source](#building-from-source)),
+  and goes in the folder of the board's hardware configuration on the SD card: `/emu/8/`
+  for the Fruit Jam, `/emu/2/`, `/emu/18/`, `/emu/17/` or `/emu/19/` for the Touch Deck.
 
 ## Controls
 
@@ -391,22 +472,36 @@ button or Start answers no. On a keyboard, **Y** or **Enter** quits, and **N** o
 
 ### NES and SNES controllers
 
-On the Pico Plus 2 board and the RP2350-PiZero PCB, controllers in the two NES/SNES ports,
-and on the Pico Computer 3 controllers on the I/O header, work like a USB gamepad
-with the same buttons. A SNES controller's buttons sit in the same positions as on the
+On the Pico Plus 2 board, the RP2350-PiZero PCB and the Murmulator M2, controllers in the
+two NES/SNES ports, on the Pico Computer 3 controllers on the I/O header, and on the Olimex
+RP2040-PICO-PC a controller on the UEXT connector, work like a USB gamepad with the same
+buttons. A SNES controller's buttons sit in the same positions as on the
 table above: **B** fires, **A** jumps, **Y** crouches, **X** selects the next weapon and
 **L** / **R** strafe. On a NES controller, **B** fires and selects in menus, and **A**
 jumps and goes back. Some SNES controllers are only recognised once **A**, **X**, **L**
 or **R** has been pressed; until then, **B** and **Y** act as a NES controller's **A**
 and **B**.
 
-An original SNES Mouse can be used instead of, or together with, a USB mouse, except on
-the Pico Computer 3. It plugs into either port (on the v2.6 board through a SNES-to-NES adapter cable), and a
+An original SNES Mouse can be used instead of, or together with, a USB mouse, on the Pico
+Plus 2 board and the RP2350-PiZero PCB. It plugs into either port (on the v2.6 board through a SNES-to-NES adapter cable), and a
 controller can be used in the other port at the same time. Its left button fires and its
 right button strafes, as on a USB mouse. The mouse has a low resolution, so its movement
 is accelerated: slow movements turn the view in small steps for aiming, fast movements
 turn it about as far as a USB mouse does. The mouse speed setting in **Options** applies
 to it as well.
+
+### Wii controllers
+
+On the Fruit Jam, the Fruit Jam Touch Deck, the Pico Computer 3 and the Murmulator M2, a
+Wii Classic Controller or Classic Controller Pro, or a NES or SNES Classic Mini controller, works like
+a USB gamepad with the same buttons. Its buttons sit in the same positions as on a SNES
+controller: **b** fires, **a** jumps, **y** crouches, **x** selects the next weapon,
+**L** / **R** (or **ZL** / **ZR**) strafe, **−** is Select and **+** is Start. The
+controller connects to I2C0, SDA on GPIO 20 and SCL on GPIO 21: on the Fruit Jam through
+its STEMMA QT connector and an adapter such as the
+[Adafruit Wii Nunchuck Adapter](https://www.adafruit.com/product/4836), on the Pico
+Computer 3 on the I/O header. On the Murmulator M2 it goes in the board's Wii port (I2C0,
+SDA on GPIO 0 and SCL on GPIO 1). It can be plugged in and out while the game runs.
 
 ### Keyboard and mouse
 
@@ -453,8 +548,10 @@ Bindings can be changed in **Options → Customize controls**.
 The view size (**screen size**), the **brightness** and the [display mode](#display-mode)
 (**display**) are set in the **Video** menu. Only these three entries of that menu apply
 to the board; leave the others unchanged. The view
-starts at 70% of the screen to keep the frame rate up, and the brightness starts above
-the original game's default.
+starts at 70% of the screen to keep the frame rate up (on the Fruit Jam Touch Deck at the
+full screen), and the brightness starts above the original game's default. The screen size
+is kept in `config.cfg` once a setting has been changed, so a card used on both an HDMI
+board and the Touch Deck starts both at the same size from then on.
 
 Settings and key bindings are saved to the SD card when the menu is closed.
 
@@ -472,7 +569,8 @@ Savegames are written to `roms/quake2/baseq2/save/` on the SD card.
 
 ## Sound
 
-Sound plays over HDMI.
+Sound plays over HDMI. On the Fruit Jam Touch Deck it plays on the Fruit Jam's speaker,
+or on the headphones while they are plugged in.
 
 - **Fruit Jam:** while headphones are plugged into the headphone jack, sound plays there
   instead. In HDMI mode the board's speaker is not used.
@@ -481,19 +579,24 @@ Sound plays over HDMI.
 - **RP2350-PiZero PCB:** sound plays over HDMI and the audio jack of the PCB at the same
   time.
 - **Pico Computer 3:** sound plays over HDMI and the audio jack at the same time.
+- **Murmulator M2:** sound plays over HDMI and the audio jack at the same time.
+- **Olimex RP2040-PICO-PC:** sound plays over HDMI and the audio jack at the same time.
+  The audio jack is driven by PWM.
 
 ## Display mode
+
+The Fruit Jam Touch Deck has no HDMI connector, so this setting is not offered there.
 
 The HDMI connector sends either an HDMI or a DVI signal. HDMI carries picture and sound.
 DVI carries the picture only and is meant for monitors and TVs that do not accept an HDMI
 signal; the sound then plays on the board's own audio output: on the Fruit Jam the
 speaker, or the headphones while they are plugged in, on the Pico Plus 2 board the
-PCM5100A DAC if one is fitted, and on the RP2350-PiZero PCB and the Pico Computer 3 the
-audio jack.
+PCM5100A DAC if one is fitted, and on the RP2350-PiZero PCB, the Pico Computer 3, the
+Murmulator M2 and the Olimex RP2040-PICO-PC the audio jack.
 
 The mode is set under **Video → display**. The picture switches at once, and the choice is
 stored in `/settings_QUAKE2.dat` on the SD card. Without a stored choice the game starts
-in HDMI.
+in HDMI, on the Murmulator M2 in DVI.
 
 From [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader) v0.10 on, a game
 started from the bootloader uses the display mode set in the bootloader's menu (`DISPLAY=` in
@@ -537,6 +640,9 @@ export PICO_PIO_USB_PATH=/path/to/Pico-PIO-USB
 ./adafruitdvisd-build.sh     # -> build_adafruitdvisd/src/pico/quake2.uf2
 ./pizeroliupcb-build.sh      # -> build_pizeroliupcb/src/pico/quake2.uf2
 ./picocomputer3-build.sh     # -> build_picocomputer3/src/pico/quake2.uf2
+./fruitjamtd-build.sh        # -> build_fruitjamtd/src/pico/quake2.uf2 (Touch Deck)
+./murmulatorm2-build.sh      # -> build_murmulatorm2/src/pico/quake2.uf2
+./olimexpicopc-build.sh      # -> build_olimexpicopc/src/pico/quake2.uf2
 ./buildAll.sh                # every release file -> releases/
 
 # pico-bootLoader versions
@@ -544,6 +650,8 @@ export PICO_PIO_USB_PATH=/path/to/Pico-PIO-USB
 ./adafruitdvisd-build-forbootloader.sh  # -> build_bl_adafruitdvisd/src/pico/quake2.uf2
 ./pizeroliupcb-build-forbootloader.sh   # -> build_bl_pizeroliupcb/src/pico/quake2.uf2
 ./picocomputer3-build-forbootloader.sh  # -> build_bl_picocomputer3/src/pico/quake2.uf2
+./murmulatorm2-build-forbootloader.sh   # -> build_bl_murmulatorm2/src/pico/quake2.uf2
+./olimexpicopc-build-forbootloader.sh   # -> build_bl_olimexpicopc/src/pico/quake2.uf2
 ```
 
 Design notes, debugging tools and measurements are in [TECHNICAL.md](TECHNICAL.md).

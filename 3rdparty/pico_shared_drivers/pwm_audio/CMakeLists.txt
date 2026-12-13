@@ -1,6 +1,7 @@
 # Stereo PWM audio jack, fed with the same samples as HDMI. Vendored verbatim
 # from the pico_shared root (pwm_audio.h / pwm_audio.c) — see the parent
-# CMakeLists.txt for the resync procedure. No local patches.
+# CMakeLists.txt for the resync procedure. One local addition:
+# pwm_audio_get_fill() (see pwm_audio.h), as in pico-duke3D and pico-doom.
 #
 # Only boards whose cflags header sets PWM_AUDIO_PIN_L >= 0 get a driver (the
 # Olimex RP2040-PICO-PC: left GPIO 28, right GPIO 27). Everywhere else
